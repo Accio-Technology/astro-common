@@ -100,6 +100,14 @@ export interface FaqItem {
     a: string;
 }
 
+export interface GoogleReview {
+    name: string;
+    image?: ImageSource;
+    rating: number;
+    reviewText: string | null;
+    relativeTime: string;
+}
+
 export interface FooterColumn {
     heading: string;
     links: NavLink[];

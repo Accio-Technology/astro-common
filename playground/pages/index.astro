@@ -14,7 +14,8 @@ import Faq from '../../components/Faq.astro';
 import CtaSection from '../../components/CtaSection.astro';
 import ContactForm from '../../components/ContactForm.astro';
 import Icon from '../../components/Icon.astro';
-import type { SiteConfig } from '../../components/types';
+import ReviewCarousel from '../../components/ReviewCarousel.astro';
+import type { GoogleReview, SiteConfig } from '../../components/types';
 
 const logo = `data:image/svg+xml,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 32"><rect width="120" height="32" rx="6" fill="#0b192c"/><text x="60" y="21" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">ACME CO</text></svg>',
@@ -37,6 +38,27 @@ const site: SiteConfig = {
 };
 
 const navLinks = site.nav ?? [];
+
+const reviews: GoogleReview[] = [
+    {
+        name: 'Jamie Parker',
+        rating: 5,
+        reviewText: 'Fast, friendly service and a clear explanation of every option. I would happily recommend them.',
+        relativeTime: '2 days ago',
+    },
+    {
+        name: 'Morgan Lee',
+        rating: 4,
+        reviewText: null,
+        relativeTime: 'a week ago',
+    },
+    {
+        name: 'Taylor Reed',
+        rating: 5,
+        reviewText: 'The whole team made an anxious visit feel easy.<br>Everything was explained before we started.',
+        relativeTime: 'a month ago',
+    },
+];
 ---
 
 <BaseLayout
@@ -132,6 +154,8 @@ const navLinks = site.nav ?? [];
             { q: 'Do you cover the whole county?', a: 'We cover the city and most surrounding towns.' },
         ]}
         emitJsonLd />
+
+    <ReviewCarousel id="reviews" label="Customer reviews" reviews={reviews} />
 
     <CtaSection
         id="contact"

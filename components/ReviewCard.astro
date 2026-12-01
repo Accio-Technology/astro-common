@@ -1,0 +1,230 @@
+---
+import GoogleIcon from './GoogleIcon.astro';
+import type { GoogleReview } from './types';
+
+interface Props {
+    review: GoogleReview;
+    interactive?: boolean;
+    tabindex?: number;
+}
+
+const { review, interactive = true, tabindex } = Astro.props;
+const text = review.reviewText?.replace(/<br\s*\/?>/gi, '\n') ?? '';
+const rating = Math.max(0, Math.min(5, Math.round(Number(review.rating) || 0)));
+const imageSrc = typeof review.image === 'string' ? review.image : review.image?.src;
+const initials =
+    review.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2) || '?';
+const Wrapper = interactive ? 'button' : 'div';
+---
+
+<li class="review-card">
+    <Wrapper
+        class="review-card__button"
+        data-review-card={interactive ? '' : undefined}
+        data-name={review.name}
+        data-rating={String(review.rating)}
+        data-time={review.relativeTime}
+        data-text={text}
+        data-initials={initials}
+        tabindex={tabindex}
+        aria-label={interactive ? `Read review from ${review.name}` : undefined}>
+        <div class="review-card__body">
+            {text && <p class="review-card__text">“{text}”</p>}
+        </div>
+
+        <div class="review-card__footer">
+            <div class="review-card__author">
+                {
+                    imageSrc ? (
+                        <img
+                            class="review-card__avatar"
+                            data-review-card-avatar
+                            src={imageSrc}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    ) : (
+                        <span class="review-card__avatar review-card__avatar--fallback" aria-hidden="true">
+                            {initials}
+                        </span>
+                    )
+                }
+
+                <div class="review-card__identity">
+                    <span class="review-card__name">{review.name}</span>
+                    <span class="review-card__time">{review.relativeTime}</span>
+                </div>
+            </div>
+
+            <div class="review-card__rating">
+                <span class="review-card__google" aria-hidden="true">
+                    <GoogleIcon size={20} />
+                </span>
+
+                <span class="review-card__stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
+                    {
+                        Array.from({ length: 5 }, (_, index) => (
+                            <svg class={index < rating ? 'is-filled' : undefined} viewBox="0 0 20 20" aria-hidden="true">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292z" />
+                            </svg>
+                        ))
+                    }
+                </span>
+            </div>
+        </div>
+    </Wrapper>
+</li>
+
+<style>
+    .review-card {
+        flex: 0 0 var(--review-card-width, 350px);
+        width: var(--review-card-width, 350px);
+        list-style: none;
+    }
+
+    .review-card__button {
+        display: flex;
+        width: 100%;
+        aspect-ratio: var(--review-card-aspect, 1.4 / 1);
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 24px;
+        border: 1px solid var(--border-subtle, rgb(15 23 42 / 0.06));
+        border-radius: var(--radius-sm, 8px);
+        background: var(--bg-surface, #ffffff);
+        box-shadow: var(--review-card-shadow, 0 1px 3px rgb(0 0 0 / 0.1));
+        color: var(--text-strong, #0f172a);
+        font: inherit;
+        text-align: left;
+        transition: box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    button.review-card__button {
+        cursor: pointer;
+    }
+
+    .review-card__button:hover {
+        box-shadow: var(--review-card-shadow-hover, 0 12px 24px rgb(15 23 42 / 0.14));
+    }
+
+    .review-card__button:focus-visible {
+        outline: 2px solid var(--color-primary, #0066ff);
+        outline-offset: 3px;
+    }
+
+    .review-card__body {
+        min-height: 0;
+    }
+
+    .review-card__text {
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--text-strong, #0f172a);
+        font-size: 15px;
+        line-height: 1.5;
+        white-space: pre-line;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 5;
+    }
+
+    .review-card__footer,
+    .review-card__author,
+    .review-card__rating {
+        display: flex;
+        align-items: center;
+    }
+
+    .review-card__footer {
+        flex-shrink: 0;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .review-card__author {
+        min-width: 0;
+        gap: 12px;
+    }
+
+    .review-card__avatar {
+        display: flex;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--bg-page, #f8fafc);
+        color: var(--text-on-dark, #ffffff);
+        font-size: 12px;
+        font-weight: 600;
+        object-fit: cover;
+    }
+
+    .review-card__avatar--fallback {
+        background: var(--color-primary, #0066ff);
+    }
+
+    .review-card__identity {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        line-height: 1.3;
+    }
+
+    .review-card__name {
+        overflow: hidden;
+        color: var(--text-strong, #0f172a);
+        font-size: 14px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .review-card__time {
+        margin-top: 2px;
+        color: var(--text-muted, #94a3b8);
+        font-size: 13px;
+    }
+
+    .review-card__rating {
+        flex-shrink: 0;
+        gap: 8px;
+    }
+
+    .review-card__google svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+
+    .review-card__stars {
+        display: flex;
+        align-items: center;
+        gap: 1px;
+    }
+
+    .review-card__stars svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--border-subtle, #e5e7eb);
+    }
+
+    .review-card__stars svg.is-filled {
+        fill: var(--review-star-color, #fbbc04);
+    }
+
+    @media (max-width: 868px) {
+        .review-card {
+            flex-basis: var(--review-card-width-mobile, 300px);
+            width: var(--review-card-width-mobile, 300px);
+        }
+    }
+</style>

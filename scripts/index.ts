@@ -11,12 +11,14 @@
  */
 import { init as initNav } from './nav';
 import { init as initContactForms } from './contact-form';
+import { init as initReviewCarousels } from './review-carousel';
 
-export { initNav, initContactForms };
+export { initNav, initContactForms, initReviewCarousels };
 
 function initAll(): void {
     initNav();
     initContactForms();
+    initReviewCarousels();
 }
 
 if (document.readyState === 'loading') {

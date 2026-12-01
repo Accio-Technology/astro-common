@@ -231,6 +231,40 @@ to the positive side only.
 | `emitJsonLd` | `boolean` | Default `false`. Outputs `FAQPage` structured data |
 | `id` | `string` | |
 
+### `ReviewCarousel.astro`
+
+Dependency-free infinite review marquee with accessible cards and an optional
+native `<dialog>` for full reviews. Hover or keyboard focus pauses the track;
+reduced-motion users get a static, horizontally scrollable row.
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `reviews` | `GoogleReview[]` | Required. Pass an empty array to render nothing useful; callers should omit the carousel when empty |
+| `id` | `string` | |
+| `label` | `string` | Default `'Customer reviews'`. Labels the region and dialog |
+| `durationSeconds` | `number` | Default `max(120, 20 × review count)` |
+| `expandable` | `boolean` | Default `true`. Set `false` for non-clickable cards and no dialog |
+
+`GoogleReview` is exported from `components/types.ts` as
+`{ name, image?: ImageSource, rating, reviewText: string | null, relativeTime }`.
+`image` accepts a URL string or an optimized `astro:assets` import; when it is
+missing, the card renders initials instead.
+
+Click-to-expand behaviour lives in `scripts/review-carousel.ts` and is wired by
+`scripts/index.ts`. The theme tokens `--review-star-color`,
+`--review-card-width`, `--review-carousel-gap`, and `--review-carousel-max-width`
+can be overridden per site.
+
+### `ReviewCard.astro`
+
+Standalone review card used by `ReviewCarousel.astro`. Accepts `review` and an
+optional `interactive` flag (default `true`).
+
+### `GoogleIcon.astro`
+
+`<GoogleIcon size={16} />` renders the Google “G” mark. Used by review cards and
+the review dialog footer. `size` defaults to `20`.
+
 ### `CtaSection.astro`
 
 `title` required; `subhead`, `tone` (`'dark' | 'brand' | 'light'`, default

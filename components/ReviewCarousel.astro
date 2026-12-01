@@ -1,0 +1,310 @@
+---
+import GoogleIcon from './GoogleIcon.astro';
+import ReviewCard from './ReviewCard.astro';
+import type { GoogleReview } from './types';
+
+interface Props {
+    reviews: GoogleReview[];
+    id?: string;
+    label?: string;
+    durationSeconds?: number;
+    expandable?: boolean;
+}
+
+const {
+    reviews,
+    id,
+    label = 'Customer reviews',
+    durationSeconds = Math.max(120, reviews.length * 20),
+    expandable = true,
+} = Astro.props;
+const copies = [0, 1, 2];
+---
+
+<section
+    class="review-carousel"
+    id={id}
+    data-review-carousel
+    style={`--review-carousel-duration: ${durationSeconds}s`}>
+    <div class="review-carousel__viewport" role="region" aria-label={label} tabindex="0">
+        <div class="review-carousel__track">
+            {
+                copies.map((copy) => (
+                    <ul class="review-carousel__group" aria-hidden={copy === 0 ? undefined : 'true'}>
+                        {reviews.map((review) => (
+                            <ReviewCard review={review} interactive={expandable} tabindex={copy === 0 ? undefined : -1} />
+                        ))}
+                    </ul>
+                ))
+            }
+        </div>
+    </div>
+
+    {
+        expandable && (
+            <dialog class="review-carousel__dialog" data-review-dialog aria-label={label}>
+                <button class="review-carousel__dialog-close" type="button" data-review-close aria-label="Close review">
+                    ×
+                </button>
+
+                <div class="review-carousel__dialog-meta">
+                    <img class="review-carousel__dialog-avatar" data-dialog-avatar alt="" hidden />
+                    <span class="review-carousel__dialog-initials" data-dialog-initials aria-hidden="true" hidden></span>
+
+                    <div class="review-carousel__dialog-identity">
+                        <strong data-dialog-name></strong>
+                        <small data-dialog-time></small>
+                    </div>
+
+                    <span class="review-carousel__dialog-stars" data-dialog-stars role="img" aria-label="0 out of 5 stars">
+                        {Array.from({ length: 5 }, () => (
+                            <svg viewBox="0 0 20 20" aria-hidden="true" data-dialog-star>
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292z" />
+                            </svg>
+                        ))}
+                    </span>
+                </div>
+
+                <p class="review-carousel__dialog-text" data-dialog-text></p>
+                <span class="review-carousel__dialog-source">
+                    <GoogleIcon size={16} />
+                    Google Review
+                </span>
+            </dialog>
+        )
+    }
+</section>
+
+<style>
+    .review-carousel {
+        width: 100%;
+    }
+
+    .review-carousel__viewport {
+        width: 100%;
+        max-width: var(--review-carousel-max-width, var(--container-max, 1200px));
+        margin-inline: auto;
+        overflow: hidden;
+    }
+
+    .review-carousel__viewport:focus-visible {
+        outline: 2px solid var(--color-primary, #0066ff);
+        outline-offset: 4px;
+    }
+
+    .review-carousel__track {
+        display: flex;
+        width: max-content;
+        animation: review-carousel-scroll var(--review-carousel-duration, 400s) linear infinite;
+    }
+
+    .review-carousel:hover .review-carousel__track,
+    .review-carousel__viewport:focus-visible .review-carousel__track,
+    .review-carousel[data-paused='true'] .review-carousel__track {
+        animation-play-state: paused;
+    }
+
+    .review-carousel__group {
+        display: flex;
+        flex-shrink: 0;
+        gap: var(--review-carousel-gap, 16px);
+        padding: var(--review-carousel-padding, 20px);
+    }
+
+    @keyframes review-carousel-scroll {
+        to {
+            transform: translateX(-33.333333%);
+        }
+    }
+
+    .review-carousel__dialog {
+        position: fixed;
+        inset: 0;
+        width: min(700px, 96vw);
+        max-width: 700px;
+        max-height: 86vh;
+        margin: auto;
+        overflow: auto;
+        padding: 22px;
+        border: 1px solid var(--border-subtle, rgb(15 23 42 / 0.12));
+        border-radius: var(--radius-xl, 18px);
+        background: var(--bg-surface, #ffffff);
+        box-shadow: var(--shadow-raised, 0 24px 70px rgb(2 6 23 / 0.36));
+        color: var(--text-strong, #0f172a);
+        font: inherit;
+        text-align: left;
+    }
+
+    .review-carousel__dialog[open] {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        animation: review-carousel-dialog-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .review-carousel__dialog::backdrop {
+        background: rgb(15 23 42 / 0.35);
+        backdrop-filter: blur(6px);
+        animation: review-carousel-backdrop-in 250ms ease-out;
+    }
+
+    .review-carousel__dialog [hidden] {
+        display: none;
+    }
+
+    .review-carousel__dialog-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        display: flex;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text-muted, #94a3b8);
+        font-size: 26px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .review-carousel__dialog-close:hover {
+        background: var(--bg-page, #f8fafc);
+        color: var(--text-strong, #0f172a);
+    }
+
+    .review-carousel__dialog-close:focus-visible {
+        outline: 2px solid var(--color-primary, #0066ff);
+        outline-offset: 2px;
+    }
+
+    .review-carousel__dialog-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-right: 32px;
+    }
+
+    .review-carousel__dialog-avatar,
+    .review-carousel__dialog-initials {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .review-carousel__dialog-initials {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--color-primary, #0066ff);
+        color: var(--text-on-dark, #ffffff);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .review-carousel__dialog-identity {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        line-height: 1.3;
+    }
+
+    .review-carousel__dialog-identity strong {
+        font-size: 16px;
+    }
+
+    .review-carousel__dialog-identity small {
+        margin-top: 2px;
+        color: var(--text-muted, #94a3b8);
+        font-size: 13px;
+    }
+
+    .review-carousel__dialog-stars {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 1px;
+    }
+
+    .review-carousel__dialog-stars svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--border-subtle, #e5e7eb);
+    }
+
+    .review-carousel__dialog-stars svg.is-filled {
+        fill: var(--review-star-color, #fbbc04);
+    }
+
+    .review-carousel__dialog-text {
+        color: var(--text-strong, #0f172a);
+        font-size: 16px;
+        line-height: 1.75;
+        white-space: pre-line;
+    }
+
+    .review-carousel__dialog-source {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle, rgb(15 23 42 / 0.08));
+        color: var(--text-muted, #94a3b8);
+        font-size: 12px;
+    }
+
+    .review-carousel__dialog-source svg {
+        flex: 0 0 auto;
+    }
+
+    @keyframes review-carousel-dialog-in {
+        from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.985);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes review-carousel-backdrop-in {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .review-carousel__track {
+            animation: none;
+        }
+
+        .review-carousel__viewport {
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+        }
+
+        .review-carousel__group:not(:first-child) {
+            display: none;
+        }
+
+        .review-carousel__group {
+            scroll-snap-align: start;
+        }
+
+        .review-carousel__dialog[open],
+        .review-carousel__dialog::backdrop {
+            animation: none;
+        }
+    }
+</style>
